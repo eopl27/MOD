@@ -12,6 +12,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
@@ -151,6 +152,24 @@ public class MonsterLevels {
         }
     }
 
+    // แสดงเลเวลและ EXP เหนือแถบไอเทม อัปเดตทุก 1 วินาที
+    @SubscribeEvent
+    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        if (!(event.player instanceof ServerPlayer p)) {
+            return;
+        }
+        if (p.tickCount % 20 != 0) {
+            return;
+        }
+        int level = getPlayerLevel(p);
+        int xp = (int) p.getPersistentData().getDouble(TAG_PLAYER_XP);
+        int need = (int) xpNeeded(level);
+        p.displayClientMessage(Component.literal("Lv." + level + "   EXP " + xp + "/" + need), true);
+    }
+
     @SubscribeEvent
     public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
@@ -200,4 +219,4 @@ public class MonsterLevels {
             addPlayerXp(p, 2.0);
         }
     }
-            }
+}
