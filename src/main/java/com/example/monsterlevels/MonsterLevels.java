@@ -9,6 +9,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -26,6 +27,9 @@ public class MonsterLevels {
     private static final int MAX_LEVEL = 10;
     private static final double HP_PER_LEVEL = 0.10;
     private static final double DMG_PER_LEVEL = 0.05;
+
+    // How many times more XP orbs monsters drop.
+    private static final int XP_MULTIPLIER = 3;
 
     public MonsterLevels() {
         MinecraftForge.EVENT_BUS.register(this);
@@ -46,6 +50,13 @@ public class MonsterLevels {
         int level = 1 + monster.getRandom().nextInt(MAX_LEVEL);
         data.putInt(TAG_LEVEL, level);
         applyLevel(monster, level);
+    }
+
+    @SubscribeEvent
+    public void onExperienceDrop(LivingExperienceDropEvent event) {
+        if (event.getEntity() instanceof Monster) {
+            event.setDroppedExperience(event.getDroppedExperience() * XP_MULTIPLIER);
+        }
     }
 
     private static void applyLevel(LivingEntity mob, int level) {
